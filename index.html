@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #090131 0%, #6360db 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    h1 {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+    }
+    
+    #todoInput {
+        flex: 1;
+        padding: 25px 30px;
+        border: none;
+        border-radius: 25px;
+        font-size: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    #todoInput:-webkit-autofill,
+    #todoInput:-webkit-autofill:hover,
+    #todoInput:-webkit-autofill:focus,
+    #todoInput:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 30px white inset !important;
+        -webkit-text-fill-color: #333 !important;
+    }
+    
+    #addBtn {
+        padding: 15px 30px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        transition: transform 0.2s;
+    }
+    
+    #addBtn:hover {
+        transform: scale(1.05);
+        background: #45a049;
+    }
+    
+    #todoList {
+        list-style: none;
+    }
+    
+    .todo-item {
+        background: white;
+        margin-bottom: 10px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .todo-item.completed {
+        background: #e8e8e8;
+    }
+    
+    .todo-item.completed .todo-text {
+        text-decoration: line-through;
+        color: #888;
+    }
+    
+    .todo-text {
+        flex: 1;
+        font-size: 18px;
+        color: #333;
+    }
+    
+    .delete-btn {
+        background: #ff5252;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-left: 10px;
+        transition: background 0.2s;
+    }
+    
+    .delete-btn:hover {
+        background: #ff1744;
+    }
+    
+    .check-btn {
+        width: 25px;
+        height: 25px;
+        border: 2px solid #4CAF50;
+        border-radius: 50%;
+        cursor: pointer;
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    
+    .check-btn:hover {
+        background: #4CAF50;
+    }
+    
+    .todo-item.completed .check-btn {
+        background: #4CAF50;
+    }
+    
+    .todo-item.completed .check-btn::after {
+        content: '✓';
+        color: white;
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todo List</h1>
+        <div class="input-group">
+            <input type="text" id="todoInput" placeholder="Add a new task...">
+            <button id="addBtn">Add</button>
+        </div>
+        <ul id="todoList"></ul>
+    </div>
+
+    <script>
+        const todos = JSON.parse(localStorage.getItem('todos')) || [];
+        const todoList = document.getElementById('todoList');
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+
+        const renderTodos = () => {
+            todoList.innerHTML = todos.map((todo, i) => `
+                <li class="todo-item ${todo.completed ? 'completed' : ''}">
+                    <div class="check-btn" onclick="toggleTodo(${i})"></div>
+                    <span class="todo-text">${todo.text}</span>
+                    <button class="delete-btn" onclick="deleteTodo(${i})">Delete</button>
+                </li>
+            `).join('');
+        };
+
+        const saveTodos = () => localStorage.setItem('todos', JSON.stringify(todos)) || renderTodos();
+        const addTodo = () => { if (todoInput.value.trim()) { todos.push({ text: todoInput.value.trim(), completed: false }); saveTodos(); todoInput.value = ''; alert('Text added'); } };
+        const toggleTodo = (i) => (todos[i].completed = !todos[i].completed, saveTodos());
+        const deleteTodo = (i) => confirm('Are you sure to delete? This cannot be undone') && (todos.splice(i, 1), saveTodos());
+
+        addBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', (e) => e.key === 'Enter' && addTodo());
+        renderTodos();
+
+        
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('Service-worker.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+    </script>
+</body>
+</html>
